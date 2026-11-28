@@ -1,0 +1,22 @@
+# Local development services only. Credentials here are for local use and must never be used in production.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: nanak-flow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nanak_flow
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d nanak_flow']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
