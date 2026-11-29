@@ -16,6 +16,10 @@ Read this file first, then read the documents that apply to your task.
 | [api-architecture.md](architecture/api-architecture.md)                       | NestJS layout, request lifecycle, REST conventions, errors, realtime    |
 | [security-and-access-control.md](architecture/security-and-access-control.md) | Auth, RBAC, hospital scope, clinical relationship, QR, audit, PHI rules |
 
+### Screenshots
+
+[screenshots.md](screenshots.md) shows every portal, captured from a local run with synthetic data.
+
 ### Implementation prompts
 
 Each prompt is self-contained and can be given to Claude Code on its own. Every prompt assumes [00-project-context.md](prompts/00-project-context.md).
