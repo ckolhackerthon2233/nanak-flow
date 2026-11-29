@@ -49,6 +49,31 @@ describe('EmailService', () => {
     );
   });
 
+  it('sends patient invitations with an idempotency key per invitation', async () => {
+    const { send, service } = setup();
+    await service.sendPatientInvitation(
+      'p@example.com',
+      {
+        name: 'Ravi',
+        hospitalName: 'Demo',
+        patientId: 'MRN-000001',
+        activateUrl: 'https://app.example.com/activate?token=tok',
+        expiresInHours: 72,
+      },
+      'inv-1',
+    );
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        subject: 'Activate your Demo patient portal',
+        idempotencyKey: 'patient-invitation/inv-1',
+        tags: [{ name: 'template', value: 'patient-invitation' }],
+      }),
+    );
+    const email = send.mock.calls[0]![0];
+    expect(email.text).toContain('MRN-000001');
+    expect(email.text).toContain('expires in 72 hours');
+  });
+
   it('rethrows provider failures', async () => {
     const { send, service } = setup();
     send.mockRejectedValueOnce(new Error('rate limited'));

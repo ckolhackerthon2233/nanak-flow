@@ -103,6 +103,33 @@ export class EmailService {
     });
   }
 
+  /** The activation URL holds a one-time token: never log the data passed here. */
+  sendPatientInvitation(
+    to: string,
+    data: EmailTemplateData['patient-invitation'],
+    invitationId: string,
+  ) {
+    return this.sendTemplate({
+      to,
+      template: 'patient-invitation',
+      data,
+      idempotencyKey: `patient-invitation/${invitationId}`,
+    });
+  }
+
+  sendAccountActivated(to: string, data: EmailTemplateData['account-activated'], userId: string) {
+    return this.sendTemplate({
+      to,
+      template: 'account-activated',
+      data,
+      idempotencyKey: `account-activated/${userId}`,
+    });
+  }
+
+  sendNotification(to: string, data: EmailTemplateData['notification']) {
+    return this.sendTemplate({ to, template: 'notification', data });
+  }
+
   sendHospitalUpdate(to: string | string[], data: EmailTemplateData['hospital-update']) {
     return this.sendTemplate({ to, template: 'hospital-update', data });
   }

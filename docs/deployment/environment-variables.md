@@ -19,7 +19,7 @@ The API validates its environment with Zod at startup (`apps/api/src/config`) an
 | `CORS_ORIGINS`              | yes                    | `http://localhost:3000`                                    | Comma-separated allowed origins                                                            |
 | `APP_WEB_URL`               | yes                    | `http://localhost:3000`                                    | Base URL used in email links                                                               |
 | `BETTER_AUTH_SECRET`        | yes*                   | _(generate)_                                               | Session signing secret, ≥ 32 random characters. Generate with `openssl rand -base64 32`    |
-| `BETTER_AUTH_URL`           | yes*                   | `http://localhost:4000`                                    | Public base URL of the API (auth callbacks)                                                |
+| `BETTER_AUTH_URL`           | yes*                   | `http://localhost:4000`                                    | Public base URL of the API (auth callbacks); the web origin when `API_PROXY_ORIGIN` proxies it                                         |
 | `EMAIL_DELIVERY_MODE`       | no                     | `log`                                                      | `log` = print emails to the console (no sending); `resend` = send via Resend               |
 | `RESEND_API_KEY`            | when mode=`resend`     | `re_xxxxxxxx`                                              | Resend API key                                                                             |
 | `RESEND_WEBHOOK_SECRET`     | when webhooks enabled  | `whsec_...`                                                | Verifies Resend delivery webhooks (bounces, complaints)                                    |
@@ -41,6 +41,7 @@ The API validates its environment with Zod at startup (`apps/api/src/config`) an
 | `NEXT_PUBLIC_API_URL`      | yes      | `http://localhost:4000/api/v1`   | REST base URL used by `src/lib/api-client.ts` |
 | `NEXT_PUBLIC_REALTIME_URL` | yes      | `http://localhost:4000/realtime` | Socket.IO namespace URL                       |
 | `NEXT_PUBLIC_DEMO_PASSWORD` | no (dev only) | _(empty)_ | Shows one-click demo accounts on `/login`. Never shown in production builds; leave empty outside local dev |
+| `API_PROXY_ORIGIN` | no | `https://nanak-flow-api.onrender.com` | Build-time, server-only. Proxies `/api/v1/*` and `/api/auth/*` to the API so auth cookies stay first-party when the web and API are on unrelated domains (see [free-tier-demo.md](free-tier-demo.md)). Must be `https` |
 
 `NEXT_PUBLIC_*` values are embedded in the browser bundle at **build time**. **Never put secrets in them.** The web Docker image takes them as build args (`--build-arg NEXT_PUBLIC_API_URL=...`), so build a separate image per environment.
 

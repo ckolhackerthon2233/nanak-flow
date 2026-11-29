@@ -25,6 +25,8 @@ Browser ──HTTPS──> Web (Next.js)          Vercel or container
 
 Better Auth uses cookies, so the web and API should share a parent domain, for example `app.example.com` and `api.example.com`. Configure the cookie domain and `sameSite` accordingly, and set `CORS_ORIGINS=https://app.example.com`.
 
+If the web and API can't share a parent domain (for example `*.vercel.app` and `*.onrender.com`), set `API_PROXY_ORIGIN` on the web build so the web origin proxies the API. See [free-tier-demo.md](free-tier-demo.md).
+
 ## Docker images
 
 Both Dockerfiles are multi-stage builds on `node:24-alpine` with pnpm via corepack. Build from the repository root:

@@ -1,0 +1,33 @@
+# Render Blueprint for the API (free plan). Create it from the Render dashboard:
+# New > Blueprint > pick this repo. See docs/deployment/free-tier-demo.md.
+# Secrets marked `sync: false` are entered in the dashboard; never commit them.
+services:
+  - type: web
+    name: nanak-flow-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: APP_WEB_URL
+        sync: false
+      - key: BETTER_AUTH_URL
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: FIELD_ENCRYPTION_KEY
+        generateValue: true
+      - key: QR_TOKEN_SECRET
+        generateValue: true
+      - key: EMAIL_DELIVERY_MODE
+        value: log
+      - key: EMAIL_FROM
+        value: Nanak Flow <no-reply@example.com>

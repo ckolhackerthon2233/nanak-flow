@@ -5,13 +5,14 @@ import { create } from 'zustand';
  * persist patient data to localStorage.
  */
 type UiState = {
-  sidebarOpen: boolean;
-  toggleSidebar: () => void;
-  setSidebarOpen: (open: boolean) => void;
+  /** Mobile navigation drawer. On md+ screens the sidebar is always visible. */
+  mobileNavOpen: boolean;
+  toggleMobileNav: () => void;
+  setMobileNavOpen: (open: boolean) => void;
 };
 
 export const useUiStore = create<UiState>()((set) => ({
-  sidebarOpen: true,
-  toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
-  setSidebarOpen: (open) => set({ sidebarOpen: open }),
+  mobileNavOpen: false,
+  toggleMobileNav: () => set((state) => ({ mobileNavOpen: !state.mobileNavOpen })),
+  setMobileNavOpen: (open) => set({ mobileNavOpen: open }),
 }));
