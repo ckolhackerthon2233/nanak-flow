@@ -116,3 +116,91 @@ describe('PatientsService.search', () => {
     expect(audit.recordSafely).toHaveBeenCalledWith(expect.objectContaining({ action: 'patient.search' }));
   });
 });
+
+describe('PatientsService self profile', () => {
+  const patientUser = {
+    id: 'u9',
+    email: 'p@h.test',
+    role: 'PATIENT',
+    hospitalId: 'h1',
+    patientId: 'p9',
+  } as AuthenticatedUser;
+
+  const profileRow = {
+    id: 'p9',
+    mrn: 'NFG-2026-000009',
+    firstName: 'Asha',
+    lastName: 'Rao',
+    dateOfBirth: new Date('1990-04-12'),
+    sex: 'FEMALE',
+    phone: '+91 98100 00000',
+    email: 'p@h.test',
+    address: '12 Lake Road',
+    bloodGroup: null,
+    insuranceProvider: null,
+    insurancePolicyNumber: null,
+    emergencyContacts: [] as { name: string; relationship: string; phone: string }[],
+  };
+
+  const update = {
+    phone: '+91 98100 00000',
+    address: '12 Lake Road',
+    bloodGroup: 'O+' as const,
+    insuranceProvider: undefined,
+    insurancePolicyNumber: undefined,
+    emergencyContact: { name: 'Ravi Rao', relationship: 'Brother', phone: '+91 98100 11111' },
+  };
+
+  function selfSetup(contact: { id: string } | null) {
+    const base = setup();
+    const contacts = [update.emergencyContact];
+    const tx = {
+      patient: {
+        findFirst: vi.fn().mockResolvedValue({ id: 'p9' }),
+        update: vi.fn().mockResolvedValue({ ...profileRow, emergencyContacts: contacts }),
+      },
+      emergencyContact: {
+        findFirst: vi.fn().mockResolvedValue(contact),
+        update: vi.fn(),
+        create: vi.fn(),
+      },
+    };
+    const prisma = base.prisma as unknown as Record<string, unknown>;
+    prisma.$transaction = vi.fn((fn: (t: typeof tx) => unknown) => fn(tx));
+    (prisma.patient as Record<string, unknown>).findFirst = vi.fn().mockResolvedValue(profileRow);
+    (base.access as Record<string, unknown>).requirePatientSelf = vi
+      .fn()
+      .mockReturnValue({ patientId: 'p9', hospitalId: 'h1' });
+    return { ...base, tx };
+  }
+
+  it('reads the session patient, audits it and reports an incomplete profile', async () => {
+    const { service, prisma, audit } = selfSetup(null);
+    const result = await service.getSelf(patientUser);
+    expect(prisma.patient.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'p9', hospitalId: 'h1', deletedAt: null } }),
+    );
+    expect(result.complete).toBe(false);
+    expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'patient.read_self', patientId: 'p9' }));
+  });
+
+  it('creates the first emergency contact and returns a complete profile', async () => {
+    const { service, tx, audit } = selfSetup(null);
+    const result = await service.updateSelf(patientUser, update);
+    expect(tx.emergencyContact.create).toHaveBeenCalledWith({
+      data: { hospitalId: 'h1', patientId: 'p9', ...update.emergencyContact },
+    });
+    expect(tx.patient.update.mock.calls[0]![0].data).toMatchObject({ phone: update.phone, bloodGroup: 'O+' });
+    expect(result.complete).toBe(true);
+    const entry = audit.record.mock.calls[0]![0];
+    expect(entry.action).toBe('patient.update_self');
+    expect(JSON.stringify(entry.metadata)).not.toContain('Lake Road');
+  });
+
+  it('replaces the existing emergency contact instead of adding another', async () => {
+    const { service, tx } = selfSetup({ id: 'ec1' });
+    await service.updateSelf(patientUser, update);
+    expect(tx.emergencyContact.update).toHaveBeenCalledWith({ where: { id: 'ec1' }, data: update.emergencyContact });
+    expect(tx.emergencyContact.create).not.toHaveBeenCalled();
+  });
+});

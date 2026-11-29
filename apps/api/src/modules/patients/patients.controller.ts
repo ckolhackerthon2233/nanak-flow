@@ -1,10 +1,12 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   activateAccountSchema,
   patientSearchQuerySchema,
   registerPatientSchema,
   type RegisterPatient,
+  updateMyProfileSchema,
+  type UpdateMyProfile,
 } from '@nanak-flow/shared';
 import { z } from 'zod';
 import {
@@ -44,6 +46,24 @@ export class PatientsController {
     @Query(new ZodValidationPipe(patientSearchQuerySchema)) query: z.output<typeof patientSearchQuerySchema>,
   ) {
     return { data: await this.patients.search(user, query) };
+  }
+
+  // Declared before ':id' so "me" is never parsed as a patient id.
+  @Get('me')
+  @RequirePermissions('patient:read_self')
+  @ApiOperation({ summary: "The signed-in patient's own details and whether they are complete" })
+  async me(@CurrentUser() user: AuthenticatedUser) {
+    return { data: await this.patients.getSelf(user) };
+  }
+
+  @Patch('me')
+  @RequirePermissions('patient:update_self')
+  @ApiOperation({ summary: 'Patient keys in their contact details and emergency contact' })
+  async updateMe(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body(new ZodValidationPipe(updateMyProfileSchema)) body: UpdateMyProfile,
+  ) {
+    return { data: await this.patients.updateSelf(user, body) };
   }
 
   @Get(':id')

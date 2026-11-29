@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { DashboardFallback } from '@/components/dashboard/dashboard-fallback';
-import { DoctorDashboard } from '@/features/doctor/doctor-dashboard';
+import { DoctorClinicBoard } from '@/features/doctor/clinic-board';
 
 export const metadata: Metadata = { title: 'Doctor' };
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Doctor' };
 export default function DoctorPortalPage() {
   return (
     <Suspense fallback={<DashboardFallback />}>
-      <DoctorDashboard />
+      <DoctorClinicBoard />
     </Suspense>
   );
 }

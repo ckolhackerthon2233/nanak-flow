@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { DashboardFallback } from '@/components/dashboard/dashboard-fallback';
-import { ReceptionDashboard } from '@/features/reception/reception-dashboard';
+import { RegistrationBoard } from '@/features/reception/registration-board';
 
 export const metadata: Metadata = { title: 'Reception' };
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Reception' };
 export default function ReceptionPortalPage() {
   return (
     <Suspense fallback={<DashboardFallback />}>
-      <ReceptionDashboard />
+      <RegistrationBoard />
     </Suspense>
   );
 }

@@ -1,20 +1,15 @@
 'use client';
 
-import { PORTAL_ROLES, type Portal } from '@nanak-flow/shared';
 import { Menu, ScanLine } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { portalFromPath } from '@/config/portal-menus';
 import { getPortal } from '@/config/portals';
 import { initials } from '@/features/session/role-labels';
 import { useMe } from '@/features/session/use-me';
 import { useUiStore } from '@/stores/ui-store';
 import { LiveClock } from './live-clock';
-
-function portalFromPath(pathname: string): Portal | null {
-  const segment = pathname.split('/')[1] ?? '';
-  return segment in PORTAL_ROLES ? (segment as Portal) : null;
-}
 
 export function Topbar() {
   const pathname = usePathname();

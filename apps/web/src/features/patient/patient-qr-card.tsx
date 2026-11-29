@@ -23,7 +23,7 @@ export function PatientQrCard() {
           Check-in code
         </span>
       }
-      description="Show this at reception or to your care team."
+      description="Show this to your doctor or pharmacist to scan."
       bodyClassName="flex flex-col items-center gap-4"
     >
       {qr.isError ? (

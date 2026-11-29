@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { DashboardFallback } from '@/components/dashboard/dashboard-fallback';
-import { PatientDashboard } from '@/features/patient/patient-dashboard';
+import { CareBoard } from '@/features/patient/care-board';
+import { MyDetailsSection } from '@/features/patient/my-details-card';
 
 export const metadata: Metadata = { title: 'Patient' };
 
@@ -9,7 +10,10 @@ export const metadata: Metadata = { title: 'Patient' };
 export default function PatientPortalPage() {
   return (
     <Suspense fallback={<DashboardFallback />}>
-      <PatientDashboard />
+      <div className="flex flex-col gap-6">
+        <MyDetailsSection />
+        <CareBoard />
+      </div>
     </Suspense>
   );
 }

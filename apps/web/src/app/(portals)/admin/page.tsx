@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { PortalPlaceholder } from '@/components/layout/portal-placeholder';
+import { AdminBoard } from '@/features/admin/admin-board';
 
 export const metadata: Metadata = { title: 'Admin' };
 
 export default function AdminPortalPage() {
-  return <PortalPlaceholder portal="admin" />;
+  return <AdminBoard />;
 }

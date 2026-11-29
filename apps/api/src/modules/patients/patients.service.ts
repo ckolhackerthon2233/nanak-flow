@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { RegisterPatient } from '@nanak-flow/shared';
+import { isProfileComplete, type RegisterPatient, type UpdateMyProfile } from '@nanak-flow/shared';
 import type { AuthenticatedUser } from '../../common/decorators/current-user.decorator.js';
-import { ConflictError } from '../../common/errors/domain-errors.js';
+import { ConflictError, NotFoundError } from '../../common/errors/domain-errors.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { RealtimeEvent, rooms } from '../../realtime/realtime.events.js';
@@ -28,6 +28,32 @@ export const patientSummarySelect = {
 /** `<CODE>-<YEAR>-<000001>`: readable, unique per hospital, never derived from PHI. */
 export function formatMrn(hospitalCode: string, year: number, sequence: number): string {
   return `${hospitalCode.toUpperCase()}-${year}-${String(sequence).padStart(6, '0')}`;
+}
+
+/** What the patient portal shows on "My details". No internal ids beyond the patient's own. */
+const selfProfileSelect = {
+  id: true,
+  mrn: true,
+  firstName: true,
+  lastName: true,
+  dateOfBirth: true,
+  sex: true,
+  phone: true,
+  email: true,
+  address: true,
+  bloodGroup: true,
+  insuranceProvider: true,
+  insurancePolicyNumber: true,
+  emergencyContacts: {
+    select: { name: true, relationship: true, phone: true },
+    orderBy: { createdAt: 'asc' },
+  },
+} satisfies Prisma.PatientSelect;
+
+type SelfProfileRow = Prisma.PatientGetPayload<{ select: typeof selfProfileSelect }>;
+
+function toSelfProfile(row: SelfProfileRow) {
+  return { ...row, complete: isProfileComplete(row) };
 }
 
 function isUniqueViolation(error: unknown): boolean {
@@ -234,5 +260,76 @@ export class PatientsService {
           : null,
       },
     };
+  }
+
+  /** The signed-in patient's own record. Scope comes from the session only. */
+  async getSelf(user: AuthenticatedUser) {
+    const { patientId, hospitalId } = this.access.requirePatientSelf(user);
+    const row = await this.prisma.patient.findFirst({
+      where: { id: patientId, hospitalId, deletedAt: null },
+      select: selfProfileSelect,
+    });
+    if (!row) throw new NotFoundError('Patient');
+    await this.audit.record({
+      actor: user,
+      action: 'patient.read_self',
+      resourceType: 'Patient',
+      resourceId: patientId,
+      patientId,
+    });
+    return toSelfProfile(row);
+  }
+
+  /**
+   * The patient keys in their contact details and emergency contact. The
+   * primary emergency contact is replaced, never appended, so repeated saves
+   * don't pile up rows.
+   */
+  async updateSelf(user: AuthenticatedUser, input: UpdateMyProfile) {
+    const { patientId, hospitalId } = this.access.requirePatientSelf(user);
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.patient.findFirst({
+        where: { id: patientId, hospitalId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!existing) throw new NotFoundError('Patient');
+
+      const contact = await tx.emergencyContact.findFirst({
+        where: { patientId, hospitalId },
+        orderBy: { createdAt: 'asc' },
+        select: { id: true },
+      });
+      if (contact) {
+        await tx.emergencyContact.update({ where: { id: contact.id }, data: input.emergencyContact });
+      } else {
+        await tx.emergencyContact.create({ data: { hospitalId, patientId, ...input.emergencyContact } });
+      }
+
+      const row = await tx.patient.update({
+        where: { id: patientId },
+        data: {
+          phone: input.phone,
+          address: input.address,
+          bloodGroup: input.bloodGroup ?? null,
+          insuranceProvider: input.insuranceProvider ?? null,
+          insurancePolicyNumber: input.insurancePolicyNumber ?? null,
+        },
+        select: selfProfileSelect,
+      });
+
+      // Field names only: the values are PHI and stay out of the audit metadata.
+      await this.audit.record(
+        {
+          actor: user,
+          action: 'patient.update_self',
+          resourceType: 'Patient',
+          resourceId: patientId,
+          patientId,
+          metadata: { fields: Object.keys(input).sort() },
+        },
+        tx,
+      );
+      return toSelfProfile(row);
+    });
   }
 }

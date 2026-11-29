@@ -30,7 +30,7 @@ Default portal by role: SUPER_ADMIN/HOSPITAL_ADMIN→`/admin`, RECEPTIONIST→`/
 
 **Shell:**
 
-- **Sidebar** (collapsible, a `Sheet` on mobile): nav items defined in `src/config/navigation.ts`, each with a `permission`. Items are filtered by `usePermission`. Users with several roles get a portal switcher.
+- **Sidebar** (collapsible, a `Sheet` on mobile): every portal has its own menu, defined in `src/config/portal-menus.ts` (`PORTAL_MENUS`). Items link to a route or to a `Panel` id on the portal page (`/doctor#appointments`), and never carry identifiers or query strings. Items with a `permission` are filtered by `menuFor(portal, permissions)` (for example, the `/scan` item in the doctor and pharmacy menus needs `patient_qr:scan`). Users who can open several portals also get a portal switcher.
 - **TopBar**: hospital context switcher (**hidden when the user has only one hospital**; changing it clears the query cache and reloads data), global patient search (`⌘/Ctrl+K` opens the command palette with a patient search group and nav actions), notification bell, theme/density toggles, user menu (profile, sign out).
 - **Patient search**: debounced (300ms) and requires ≥ 2 characters. Results show name, age/sex, partially masked MRN, and DOB year. Selecting a result navigates to `/<portal>/patients/[patientId]` (an opaque UUID — never a name or MRN in the URL). Searches are audited on the server.
 

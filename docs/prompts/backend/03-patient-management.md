@@ -109,6 +109,10 @@ Add `pg_trgm` (migration `CREATE EXTENSION IF NOT EXISTS pg_trgm`) and a GIN tri
 | GET/POST     | `/api/v1/patients/:id/allergies`                     | `allergy:read` / `allergy:create` | List/record                                    |
 | PATCH        | `/api/v1/patients/:id/allergies/:allergyId`          | `allergy:update`                  | Change status (incl. `ENTERED_IN_ERROR`)       |
 | GET          | `/api/v1/me/patient`                                 | `PATIENT` role                    | Own demographics                               |
+| GET          | `/api/v1/patients/me`                                | `patient:read_self`               | Own profile + `complete` flag (audited)        |
+| PATCH        | `/api/v1/patients/me`                                | `patient:update_self`             | Patient keys in phone, address, emergency contact, insurance (`updateMyProfileSchema`, audited) |
+
+The patient portal shows the check-in QR (`qr:display_self`) only once `isProfileComplete` (from `@nanak-flow/shared`) is true: phone, address and an emergency contact are saved. The QR still holds only the opaque API-issued token; doctors and pharmacists (`patient_qr:scan`) scan it at `/scan`.
 
 ## 6. Business rules & access control
 

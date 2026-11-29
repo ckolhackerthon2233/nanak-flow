@@ -87,6 +87,34 @@ export const registerPatientSchema = z.object({
 export type RegisterPatientInput = z.input<typeof registerPatientSchema>;
 export type RegisterPatient = z.output<typeof registerPatientSchema>;
 
+/**
+ * Details a patient keys in themselves in the patient portal. Name, date of
+ * birth and sex are identity fields that only reception changes.
+ */
+export const updateMyProfileSchema = z.object({
+  phone: phoneSchema,
+  address: z.string().trim().min(1, 'Address is required').max(240),
+  bloodGroup: z.enum(BLOOD_GROUPS).optional(),
+  insuranceProvider: optionalText(120),
+  insurancePolicyNumber: optionalText(60),
+  emergencyContact: z.object({
+    name: z.string().trim().min(1, 'Contact name is required').max(120),
+    relationship: z.string().trim().min(1, 'Relationship is required').max(60),
+    phone: phoneSchema,
+  }),
+});
+export type UpdateMyProfileInput = z.input<typeof updateMyProfileSchema>;
+export type UpdateMyProfile = z.output<typeof updateMyProfileSchema>;
+
+/** What a patient profile needs before the portal shows the check-in QR code. */
+export function isProfileComplete(profile: {
+  phone?: string | null;
+  address?: string | null;
+  emergencyContacts?: readonly unknown[] | null;
+}): boolean {
+  return Boolean(profile.phone?.trim() && profile.address?.trim() && profile.emergencyContacts?.length);
+}
+
 export const patientSearchQuerySchema = z.object({
   q: z.string().trim().max(80).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),

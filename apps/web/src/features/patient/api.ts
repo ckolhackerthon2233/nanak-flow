@@ -1,6 +1,6 @@
 'use client';
 
-import type { RequestAppointmentInput } from '@nanak-flow/shared';
+import type { RequestAppointmentInput, UpdateMyProfileInput } from '@nanak-flow/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api-client';
 import type { AppointmentStatus } from '@/features/appointments/api';
@@ -23,7 +23,26 @@ export type BookingDirectory = {
 
 export type QrIssue = { payload: string; expiresAt: string; ttlSeconds: number };
 
+/** `GET /patients/me`: the signed-in patient's own record. `complete` unlocks the QR code. */
+export type MyProfile = {
+  id: string;
+  mrn: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  sex: string;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  bloodGroup: string | null;
+  insuranceProvider: string | null;
+  insurancePolicyNumber: string | null;
+  emergencyContacts: { name: string; relationship: string; phone: string }[];
+  complete: boolean;
+};
+
 export const patientKeys = {
+  profile: ['patients', 'me'] as const,
   appointments: ['appointments', 'me'] as const,
   directory: ['appointments', 'me', 'directory'] as const,
   qr: ['qr', 'me'] as const,
@@ -58,6 +77,21 @@ export function useCancelMyAppointment() {
   return useMutation({
     mutationFn: (id: string) => api.post<unknown>(`/appointments/me/${id}/cancel`),
     onSuccess: () => void qc.invalidateQueries({ queryKey: patientKeys.appointments }),
+  });
+}
+
+export function useMyProfile() {
+  return useQuery({
+    queryKey: patientKeys.profile,
+    queryFn: () => api.get<MyProfile>('/patients/me'),
+  });
+}
+
+export function useUpdateMyProfile() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpdateMyProfileInput) => api.patch<MyProfile>('/patients/me', input),
+    onSuccess: (profile) => qc.setQueryData(patientKeys.profile, profile),
   });
 }
 

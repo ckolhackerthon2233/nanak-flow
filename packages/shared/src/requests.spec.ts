@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   activateAccountSchema,
+  isProfileComplete,
+  updateMyProfileSchema,
   createPrescriptionSchema,
   recordVitalsSchema,
   registerPatientSchema,
@@ -76,5 +78,37 @@ describe('recordVitalsSchema', () => {
 describe('createPrescriptionSchema', () => {
   it('needs at least one item', () => {
     expect(createPrescriptionSchema.safeParse({ encounterId: ID, items: [] }).success).toBe(false);
+  });
+});
+
+describe('updateMyProfileSchema', () => {
+  const valid = {
+    phone: '+91 98100 00000',
+    address: ' 12 Lake Road ',
+    bloodGroup: 'O+',
+    insuranceProvider: '',
+    emergencyContact: { name: 'Ravi Verma', relationship: 'Brother', phone: '+91 98100 11111' },
+  };
+
+  it('accepts complete details and drops empty optional fields', () => {
+    const parsed = updateMyProfileSchema.parse(valid);
+    expect(parsed.address).toBe('12 Lake Road');
+    expect(parsed.insuranceProvider).toBeUndefined();
+  });
+
+  it('requires phone, address and an emergency contact', () => {
+    const result = updateMyProfileSchema.safeParse({ phone: 'abc', address: ' ' });
+    expect(result.success).toBe(false);
+    const fields = result.error?.issues.map((i) => i.path[0]);
+    expect(fields).toEqual(expect.arrayContaining(['phone', 'address', 'emergencyContact']));
+  });
+});
+
+describe('isProfileComplete', () => {
+  it('needs phone, address and at least one emergency contact', () => {
+    expect(isProfileComplete({ phone: '1234567', address: 'x', emergencyContacts: [{}] })).toBe(true);
+    expect(isProfileComplete({ phone: '1234567', address: 'x', emergencyContacts: [] })).toBe(false);
+    expect(isProfileComplete({ phone: null, address: 'x', emergencyContacts: [{}] })).toBe(false);
+    expect(isProfileComplete({ phone: '1234567', address: '  ', emergencyContacts: [{}] })).toBe(false);
   });
 });

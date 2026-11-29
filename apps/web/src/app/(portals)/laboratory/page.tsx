@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { PortalPlaceholder } from '@/components/layout/portal-placeholder';
+import { LabBoard } from '@/features/laboratory/lab-board';
 
 export const metadata: Metadata = { title: 'Laboratory' };
 
 export default function LaboratoryPortalPage() {
-  return <PortalPlaceholder portal="laboratory" />;
+  return <LabBoard />;
 }
