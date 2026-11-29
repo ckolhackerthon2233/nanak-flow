@@ -61,6 +61,7 @@ Each prompt is self-contained and can be given to Claude Code on its own. Every 
 | [environment-variables.md](deployment/environment-variables.md) | Every variable, where it's used, and whether it's required |
 | [local-development.md](deployment/local-development.md)         | Setting up and running the project locally                 |
 | [deployment-guide.md](deployment/deployment-guide.md)           | Hosting, release process, production checklist             |
+| [free-tier-demo.md](deployment/free-tier-demo.md)               | Demo hosting on Vercel + Render + Neon free tiers          |
 
 ## Recommended implementation order
 
