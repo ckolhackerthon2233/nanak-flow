@@ -32,6 +32,28 @@ describe('EmailService', () => {
     );
   });
 
+  it('sets replyTo only when EMAIL_REPLY_TO is configured', async () => {
+    const withReply = vi.fn().mockResolvedValue({ id: 'msg_2' });
+    const service = new EmailService({ send: withReply }, {
+      ...config,
+      EMAIL_REPLY_TO: 'support@example.com',
+    } as AppConfig);
+    await service.sendPasswordReset('a@example.com', {
+      name: 'Asha',
+      resetUrl: 'https://app.example.com/reset?token=abc',
+      expiresInMinutes: 30,
+    });
+    expect(withReply).toHaveBeenCalledWith(expect.objectContaining({ replyTo: 'support@example.com' }));
+
+    const { send: plain, service: noReply } = setup();
+    await noReply.sendPasswordReset('a@example.com', {
+      name: 'Asha',
+      resetUrl: 'https://app.example.com/reset?token=abc',
+      expiresInMinutes: 30,
+    });
+    expect(plain.mock.calls[0]?.[0]).not.toHaveProperty('replyTo');
+  });
+
   it('uses an idempotency key for appointment emails', async () => {
     const { send, service } = setup();
     await service.sendAppointmentConfirmed(

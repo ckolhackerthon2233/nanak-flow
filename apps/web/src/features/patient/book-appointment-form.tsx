@@ -16,7 +16,7 @@ import {
 } from './booking';
 
 const selectClass =
-  'h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 aria-invalid:border-destructive';
+  'h-10 w-full rounded-lg border border-input bg-transparent px-2.5 text-base md:h-9 md:text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 aria-invalid:border-destructive';
 
 /** Patient requests an appointment; reception confirms or moves it. */
 export function BookAppointmentForm({ onDone }: { onDone: () => void }) {

@@ -37,6 +37,15 @@ describe('validateEnv', () => {
     expect(env.BETTER_AUTH_SECRET).toHaveLength(32);
   });
 
+  it('accepts an optional reply-to address and rejects invalid ones', () => {
+    expect(validateEnv(base).EMAIL_REPLY_TO).toBeUndefined();
+    expect(validateEnv({ ...base, EMAIL_REPLY_TO: '' }).EMAIL_REPLY_TO).toBeUndefined();
+    expect(validateEnv({ ...base, EMAIL_REPLY_TO: 'support@example.com' }).EMAIL_REPLY_TO).toBe(
+      'support@example.com',
+    );
+    expect(() => validateEnv({ ...base, EMAIL_REPLY_TO: 'not-an-email' })).toThrow(/EMAIL_REPLY_TO/);
+  });
+
   it('treats empty optional values as unset', () => {
     const env = validateEnv({ ...base, RESEND_API_KEY: '', SUPABASE_URL: '' });
     expect(env.RESEND_API_KEY).toBeUndefined();

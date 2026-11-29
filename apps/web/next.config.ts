@@ -13,6 +13,19 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return apiProxyRewrites(process.env.API_PROXY_ORIGIN);
   },
+  // The service worker must be revalidated on every load so fixes roll out promptly.
+  async headers() {
+    return [
+      {
+        source: '/sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+          { key: 'Service-Worker-Allowed', value: '/' },
+        ],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       '*.css': {

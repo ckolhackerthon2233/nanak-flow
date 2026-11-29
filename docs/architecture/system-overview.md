@@ -115,6 +115,15 @@ sequenceDiagram
   end
 ```
 
+## Installable web app (PWA)
+
+The web app can be installed from Chrome, Edge or Android ("Install app" in the top bar or the browser menu), and from iOS Safari via "Add to Home Screen". It is not a native app; there is no app-store build.
+
+- `apps/web/src/app/manifest.ts` serves `/manifest.webmanifest` (standalone display, icons in `public/icons`).
+- `apps/web/public/sw.js` is registered in production only (`components/pwa/pwa-setup.tsx`). It **never stores patient data**: `/api/*`, `/api/auth/*` and `/socket.io` are not intercepted, pages are always fetched from the network, and only hashed `/_next/static/*` assets, icons and the static `/offline` page are cached. When the network is down the user sees `/offline`.
+- `sw.js` is served with `Cache-Control: no-cache` (see `next.config.ts`) so updates roll out on the next visit. Bump `CACHE` in `sw.js` when its caching rules change.
+- Layouts are mobile-first: form controls are at least 40px tall with 16px text on small screens (so iOS doesn't zoom), and wide tables scroll horizontally.
+
 ## Shared package
 
 `@nanak-flow/shared` is imported by both apps and contains:

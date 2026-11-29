@@ -9,7 +9,7 @@ The `EmailService` skeleton (with `log` and `resend` providers and typed templat
 - `docs/prompts/00-project-context.md`
 - `docs/architecture/api-architecture.md` (notifications + realtime sections)
 - `docs/architecture/security-and-access-control.md` (PHI-in-notifications rules)
-- `docs/deployment/environment-variables.md` (`EMAIL_DELIVERY_MODE`, `RESEND_API_KEY`, `EMAIL_FROM`)
+- `docs/deployment/environment-variables.md` (`EMAIL_DELIVERY_MODE`, `RESEND_API_KEY`, `EMAIL_FROM`, optional `EMAIL_REPLY_TO`)
 - Existing code: `apps/api/src/notifications/`
 - Prompts `02`, `06`, `07`, `08`, `09`, `10` (the events they emit)
 

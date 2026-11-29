@@ -31,3 +31,5 @@ services:
         value: log
       - key: EMAIL_FROM
         value: Nanak Flow <no-reply@example.com>
+      - key: EMAIL_REPLY_TO
+        sync: false

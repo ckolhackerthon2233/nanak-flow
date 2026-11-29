@@ -24,6 +24,7 @@ The API validates its environment with Zod at startup (`apps/api/src/config`) an
 | `RESEND_API_KEY`            | when mode=`resend`     | `re_xxxxxxxx`                                              | Resend API key                                                                             |
 | `RESEND_WEBHOOK_SECRET`     | when webhooks enabled  | `whsec_...`                                                | Verifies Resend delivery webhooks (bounces, complaints)                                    |
 | `EMAIL_FROM`                | yes                    | `Nanak Flow <no-reply@example.com>`                        | Sender; the domain must be verified in Resend for real sending                             |
+| `EMAIL_REPLY_TO`            | no                     | `support@example.com`                                      | Mailbox that receives replies (passed to Resend as `replyTo`); omitted when empty          |
 | `SUPABASE_URL`              | when documents enabled | `https://<project>.supabase.co`                            | Supabase project URL                                                                       |
 | `SUPABASE_SERVICE_ROLE_KEY` | when documents enabled | `eyJ...`                                                   | **Server-only** key. Never expose to the web app                                           |
 | `SUPABASE_STORAGE_BUCKET`   | no                     | `patient-documents`                                        | Private bucket name                                                                        |

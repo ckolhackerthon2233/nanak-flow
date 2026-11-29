@@ -1,5 +1,7 @@
 export interface OutgoingEmail {
   from: string;
+  /** Where recipients' replies go. Omitted when not configured. */
+  replyTo?: string;
   to: string[];
   subject: string;
   html: string;

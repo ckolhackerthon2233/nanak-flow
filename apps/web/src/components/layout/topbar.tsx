@@ -3,6 +3,7 @@
 import { Menu, ScanLine } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { InstallAppButton } from '@/components/pwa/install-app-button';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { portalFromPath } from '@/config/portal-menus';
 import { getPortal } from '@/config/portals';
@@ -41,6 +42,7 @@ export function Topbar() {
       <div className="hidden sm:block">
         <LiveClock />
       </div>
+      <InstallAppButton />
       {canScan && (
         <Link href="/scan" className={buttonVariants({ size: 'sm' })}>
           <ScanLine aria-hidden />

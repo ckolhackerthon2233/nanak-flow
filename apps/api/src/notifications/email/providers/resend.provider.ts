@@ -28,6 +28,7 @@ export class ResendEmailProvider implements EmailProvider {
         html: email.html,
         text: email.text,
         tags: email.tags,
+        ...(email.replyTo ? { replyTo: email.replyTo } : {}),
       },
       email.idempotencyKey ? { idempotencyKey: email.idempotencyKey } : undefined,
     );

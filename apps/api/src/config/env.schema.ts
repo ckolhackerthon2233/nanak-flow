@@ -32,6 +32,8 @@ export const envSchema = z
     RESEND_API_KEY: optionalString,
     RESEND_WEBHOOK_SECRET: optionalString,
     EMAIL_FROM: z.string().min(3),
+    // Optional mailbox that receives replies (Resend `replyTo`). EMAIL_FROM is usually no-reply.
+    EMAIL_REPLY_TO: optionalString.pipe(z.email().optional()),
 
     SUPABASE_URL: optionalString.pipe(z.url().optional()),
     SUPABASE_SERVICE_ROLE_KEY: optionalString,

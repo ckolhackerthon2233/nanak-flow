@@ -36,6 +36,7 @@ export class EmailService {
     try {
       return await this.provider.send({
         from: this.config.EMAIL_FROM,
+        ...(this.config.EMAIL_REPLY_TO ? { replyTo: this.config.EMAIL_REPLY_TO } : {}),
         to: recipients,
         subject,
         html,
