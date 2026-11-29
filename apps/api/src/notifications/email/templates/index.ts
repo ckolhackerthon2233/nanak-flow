@@ -19,6 +19,18 @@ export interface EmailTemplateData {
   };
   'appointment-reminder': { name: string; hospitalName: string; when: string; portalUrl: string };
   'appointment-cancelled': { name: string; hospitalName: string; when: string; portalUrl: string };
+  /** Sent by reception after registration. The link carries a single-use token. */
+  'patient-invitation': {
+    name: string;
+    hospitalName: string;
+    /** Hospital medical record number shown to the patient as their patient ID. */
+    patientId: string;
+    activateUrl: string;
+    expiresInHours: number;
+  };
+  'account-activated': { name: string; hospitalName: string; loginUrl: string };
+  /** Generic portal notification. `message` must not contain clinical details. */
+  notification: { name: string; title: string; message: string; portalUrl: string };
   'hospital-update': {
     name: string;
     hospitalName: string;
@@ -85,6 +97,36 @@ const templates: TemplateMap = {
         `Your appointment at ${hospitalName} on ${when} has been cancelled.`,
         'You can book a new time in the portal.',
       ],
+      action: { label: 'Open portal', url: portalUrl },
+    }),
+
+  'patient-invitation': ({ name, hospitalName, patientId, activateUrl, expiresInHours }) =>
+    renderLayout({
+      subject: `Activate your ${hospitalName} patient portal`,
+      heading: `Welcome, ${name}`,
+      paragraphs: [
+        `You are registered at ${hospitalName}. Your patient ID is ${patientId}.`,
+        `Set a password to open your patient portal, where you can see appointments, prescriptions and lab results and show your check-in QR code. This link works once and expires in ${expiresInHours} hours.`,
+      ],
+      action: { label: 'Activate account', url: activateUrl },
+      footnote:
+        "Hospital staff will never ask for your password. If you weren't expecting this email, contact the hospital.",
+    }),
+
+  'account-activated': ({ name, hospitalName, loginUrl }) =>
+    renderLayout({
+      subject: `Your ${hospitalName} patient portal is active`,
+      heading: `You're all set, ${name}`,
+      paragraphs: [`Your patient portal account at ${hospitalName} is now active.`],
+      action: { label: 'Sign in', url: loginUrl },
+      footnote: "If you didn't activate this account, contact the hospital straight away.",
+    }),
+
+  notification: ({ name, title, message, portalUrl }) =>
+    renderLayout({
+      subject: title,
+      heading: title,
+      paragraphs: [`Hi ${name},`, message, 'Sign in to the portal to see the details.'],
       action: { label: 'Open portal', url: portalUrl },
     }),
 

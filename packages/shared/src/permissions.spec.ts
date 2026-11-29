@@ -22,6 +22,25 @@ describe('role permissions', () => {
     expect(hasPermission('BILLING_OFFICER', 'lab_result:read')).toBe(false);
   });
 
+  it('grants each portal the permissions its workflows need', () => {
+    expect(hasPermission('RECEPTIONIST', 'invitation:send')).toBe(true);
+    expect(hasPermission('LAB_TECHNICIAN', 'lab_result:verify')).toBe(true);
+    expect(hasPermission('PHARMACIST', 'inventory:manage')).toBe(true);
+    expect(hasPermission('NURSE', 'nursing_note:write')).toBe(true);
+    expect(hasPermission('PATIENT', 'qr:display_self')).toBe(true);
+    expect(hasPermission('HOSPITAL_ADMIN', 'department:manage')).toBe(true);
+  });
+
+  it('keeps operational permissions within their department', () => {
+    expect(hasPermission('PATIENT', 'inventory:manage')).toBe(false);
+    expect(hasPermission('PATIENT', 'lab_result:verify')).toBe(false);
+    expect(hasPermission('NURSE', 'inventory:manage')).toBe(false);
+    expect(hasPermission('DOCTOR', 'lab_result:verify')).toBe(false);
+    expect(hasPermission('BILLING_OFFICER', 'invitation:send')).toBe(false);
+    expect(hasPermission('RECEPTIONIST', 'patient_qr:scan')).toBe(true);
+    expect(hasPermission('HOSPITAL_ADMIN', 'medical_record:read')).toBe(false);
+  });
+
   it('restricts portals by role', () => {
     expect(canAccessPortal('DOCTOR', 'doctor')).toBe(true);
     expect(canAccessPortal('PATIENT', 'admin')).toBe(false);
